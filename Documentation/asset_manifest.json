@@ -1,0 +1,154 @@
+[
+  {
+    "path": "Artwork/01_shell.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "7cf0b55064e1d605caab047aa59f77571a483900e0e6f008aa1554ec69f85df7"
+  },
+  {
+    "path": "Artwork/02_molded_base.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "bbc18bdb4ebe5702a261c6e5e21d54894c518916a71856137f356aeabc4fc804"
+  },
+  {
+    "path": "Artwork/03_paper_label.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "1009d97736b77b280356433e6d49015b745b281fceeb96f4e26a7ffbbe9b8904"
+  },
+  {
+    "path": "Artwork/04_printed_stripes.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "9ea83e51dc5e8c934291673249e3a4a90b49343ad2f789d0acaf6b10c1d2ba0e"
+  },
+  {
+    "path": "Artwork/05_patina.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "10abc8abe081477d9eee14acfff2d6885c41b7c51335a2e9122be2c731c97912"
+  },
+  {
+    "path": "Artwork/06_screws.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "f5710e1fc94b9da8de9b13209d48cfbec17f68f1ea53c321cffe4dec45c6ef20"
+  },
+  {
+    "path": "Artwork/07_typography.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "52b3ab7a6bbaaa71aaba7bab41f9f3dd40f3c5713dc40ca1e1e40547efbf8423"
+  },
+  {
+    "path": "Artwork/08_scales.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "ae0a16c2f147b69fe190197352efcc67dd3b8fd9e3bb4a71041f0334b05bdd74"
+  },
+  {
+    "path": "Artwork/09_window.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "12e1558dc11de29d3bbcfd0c49d5c434f58d467d54a5b4a9ebe916afe561616e"
+  },
+  {
+    "path": "Artwork/10_tape_packs.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "4c04f814d4fb22d06e9223775f459c239bca77ca00add011eda17119dcd62bc5"
+  },
+  {
+    "path": "Artwork/11_slider_track.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "4a830ce177b6d31a98da8f51362379d60633ae2c1cd35d595d86f090c82d683f"
+  },
+  {
+    "path": "Assets/glass.png",
+    "dimensions": [
+      1380,
+      548
+    ],
+    "sha256": "eaa55c605e07b93a7a3476f5cbaa3bef52d9793e1cd709ae65585b62b9663bb8"
+  },
+  {
+    "path": "Assets/knob_body.png",
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "b375dc9d8038bf589f81c4f70d5365c2805ec147b2fe72fa99bffe8b5d8cbadf"
+  },
+  {
+    "path": "Assets/knob_pointer.png",
+    "dimensions": [
+      512,
+      512
+    ],
+    "sha256": "878f7f28a3799ad325b7497a5f0ae1b089006329a4934c38a777fb629689d62b"
+  },
+  {
+    "path": "Assets/knob_shadow.png",
+    "dimensions": [
+      560,
+      560
+    ],
+    "sha256": "cf95d7359853b9dee91707f3fb53cb38879535e4f567bddbe4c4bba713e99847"
+  },
+  {
+    "path": "Assets/panel.png",
+    "dimensions": [
+      3072,
+      2048
+    ],
+    "sha256": "e5288559a580838822b073467eebc3f39cc7578742028f0da055336c3dbd92f1"
+  },
+  {
+    "path": "Assets/reel.png",
+    "dimensions": [
+      416,
+      416
+    ],
+    "sha256": "dedbcf544a0013d14d75e571eb548ff7c8e319cecd93d23ccaaf7387845806a4"
+  },
+  {
+    "path": "Assets/thumb.png",
+    "dimensions": [
+      192,
+      168
+    ],
+    "sha256": "09fd07a94c2ef14e3cc8c5767a899dab0b662c8d116dcf1ecd51a0b8901ae9c3"
+  },
+  {
+    "path": "Assets/thumb_shadow.png",
+    "dimensions": [
+      252,
+      224
+    ],
+    "sha256": "35c98bb9c6f2114a40c0839ff4ea4f684f72f7c289f44487fc0e3bd8e7b3cf4e"
+  }
+]

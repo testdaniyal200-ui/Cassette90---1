@@ -1,0 +1,77 @@
+{
+  "logical_size": [
+    1536,
+    1024
+  ],
+  "raster_scale": 2,
+  "knobs": {
+    "warmth": [
+      247,
+      438
+    ],
+    "mix": [
+      1291,
+      438
+    ],
+    "body_size": [
+      256,
+      256
+    ],
+    "shadow_size": [
+      280,
+      280
+    ],
+    "rotation_degrees": [
+      -135,
+      135
+    ]
+  },
+  "wear": {
+    "center_y": 666,
+    "travel_x": [
+      527,
+      1114
+    ],
+    "thumb_size": [
+      96,
+      84
+    ]
+  },
+  "reels": {
+    "centers": [
+      [
+        558,
+        449
+      ],
+      [
+        979,
+        449
+      ]
+    ],
+    "size": [
+      208,
+      208
+    ]
+  },
+  "glass_bounds": [
+    426,
+    311,
+    690,
+    274
+  ],
+  "layer_order": [
+    "panel",
+    "reel",
+    "glass",
+    "knob_shadow",
+    "knob_body",
+    "knob_pointer",
+    "thumb_shadow",
+    "thumb"
+  ],
+  "preview_defaults": {
+    "wear": 0.25,
+    "warmth": 0.35,
+    "mix": 0.7
+  }
+}
