@@ -1,0 +1,75 @@
+name: Cassette 90 Native Builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows-vst3:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify artwork and runtime references
+        run: python Tools/verify_package.py
+      - name: Configure Visual Studio x64
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Compile
+        run: cmake --build build --config Release --target CassetteDSPTests Cassette90_VST3 --parallel 2
+      - name: DSP tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Inspect PE machine and package complete bundle
+        shell: pwsh
+        run: |
+          $bundle = Get-Item 'build/Cassette90_artefacts/Release/VST3/Cassette 90.vst3'
+          $binary = Get-ChildItem -Path $bundle.FullName -Recurse -File | Where-Object { $_.Extension -eq '.vst3' -and $_.FullName -match 'x86_64-win' } | Select-Object -First 1
+          if (-not $binary) { throw 'Missing x64 VST3 binary' }
+          $bytes = [IO.File]::ReadAllBytes($binary.FullName)
+          $pe = [BitConverter]::ToInt32($bytes, 60)
+          if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x8664) { throw 'Expected AMD64 PE binary' }
+          Write-Host 'Verified AMD64 VST3 binary'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path $bundle.FullName -DestinationPath 'dist/Cassette90-Windows-x64-VST3.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cassette90-Windows-x64-VST3
+          path: dist/Cassette90-Windows-x64-VST3.zip
+          if-no-files-found: error
+  macos-au:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify artwork and runtime references
+        run: python3 Tools/verify_package.py
+      - name: Configure universal build
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - name: Compile
+        run: cmake --build build --config Release --target CassetteDSPTests Cassette90_AU --parallel 2
+      - name: DSP tests
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Verify Mach-O architectures and validate Audio Unit
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle='build/Cassette90_artefacts/Release/AU/Cassette 90.component'
+          exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")
+          lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/$exe"
+          lipo -archs "$bundle/Contents/MacOS/$exe"
+          codesign --force --deep --sign - "$bundle"
+          codesign --verify --deep --strict "$bundle"
+          if command -v auval >/dev/null; then
+            mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+            ditto "$bundle" "$HOME/Library/Audio/Plug-Ins/Components/Cassette 90.component"
+            killall -9 AudioComponentRegistrar 2>/dev/null || true
+            auval -v aufx Cs90 Dapr
+          else
+            echo '::warning::auval unavailable on runner; host validation was skipped'
+          fi
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$bundle" dist/Cassette90-macOS-Universal-AU.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cassette90-macOS-Universal-AU
+          path: dist/Cassette90-macOS-Universal-AU.zip
+          if-no-files-found: error
