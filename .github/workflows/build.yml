@@ -69,7 +69,22 @@ jobs:
 
           archs=$(lipo -archs "$bin" 2>&1) || fail "lipo -archs failed: $archs"
           echo "::notice::architectures: $archs"
-          lipo -verify_arch arm64 x86_64 "$bin" 2>&1 || fail "not a universal binary (reported: $archs)"
+          case " $archs " in
+            *" arm64 "*)  ;;
+            *) fail "missing arm64 slice (reported: $archs)" ;;
+          esac
+          case " $archs " in
+            *" x86_64 "*) ;;
+            *) fail "missing x86_64 slice (reported: $archs)" ;;
+          esac
+          # lipo's -verify_arch treats every argument as an architecture name, so the file path has
+          # to come first; the slice checks above already prove the binary is universal, and lipo's
+          # own verdict is kept as a diagnostic.
+          if out=$(lipo "$bin" -verify_arch arm64 x86_64 2>&1); then
+            echo '::notice::lipo -verify_arch arm64 x86_64: ok'
+          else
+            echo "::warning::$(printf '%s' "$out" | tr '\n' ' ')"
+          fi
 
           xattr -cr "$bundle" 2>&1 || true
           out=$(codesign --force --deep --sign - "$bundle" 2>&1) || fail "codesign signing failed: $out"
