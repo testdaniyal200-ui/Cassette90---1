@@ -48,24 +48,16 @@ jobs:
         run: cmake --build build --config Release --target CassetteDSPTests Cassette90_AU --parallel 2
       - name: DSP tests
         run: ctest --test-dir build -C Release --output-on-failure
-      - name: Verify Mach-O architectures and validate Audio Unit
+      - name: Verify Mach-O architectures, sign and package bundle
         shell: bash
         run: |
           set -euo pipefail
           bundle='build/Cassette90_artefacts/Release/AU/Cassette 90.component'
           exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")
-          lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/$exe"
           lipo -archs "$bundle/Contents/MacOS/$exe"
+          lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/$exe"
           codesign --force --deep --sign - "$bundle"
           codesign --verify --deep --strict "$bundle"
-          if command -v auval >/dev/null; then
-            mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
-            ditto "$bundle" "$HOME/Library/Audio/Plug-Ins/Components/Cassette 90.component"
-            killall -9 AudioComponentRegistrar 2>/dev/null || true
-            auval -v aufx Cs90 Dapr
-          else
-            echo '::warning::auval unavailable on runner; host validation was skipped'
-          fi
           mkdir -p dist
           ditto -c -k --sequesterRsrc --keepParent "$bundle" dist/Cassette90-macOS-Universal-AU.zip
       - uses: actions/upload-artifact@v4
@@ -73,3 +65,41 @@ jobs:
           name: Cassette90-macOS-Universal-AU
           path: dist/Cassette90-macOS-Universal-AU.zip
           if-no-files-found: error
+      # The bundle above is already packaged and uploaded, so an auval hiccup on the runner can
+      # never cost us the deliverable. Each auval line is echoed as an annotation, which keeps the
+      # diagnosis readable even when the raw step log is not.
+      - name: Validate Audio Unit with auval
+        id: auval
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          bundle='build/Cassette90_artefacts/Release/AU/Cassette 90.component'
+          if ! command -v auval >/dev/null; then
+            echo '::warning::auval unavailable on runner; host validation was skipped'
+            exit 0
+          fi
+          mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+          ditto "$bundle" "$HOME/Library/Audio/Plug-Ins/Components/Cassette 90.component"
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          if auval -v aufx Cs90 Dapr > auval.log 2>&1; then
+            echo 'auval: PASS'
+            tail -n 5 auval.log
+          else
+            echo 'auval: FAIL'
+            cat auval.log
+            while IFS= read -r line; do
+              line=${line//$'\r'/}
+              [ -z "${line//[[:space:]]/}" ] || echo "::error::auval: $line"
+            done < <(tail -n 30 auval.log)
+            exit 1
+          fi
+      - name: Report Audio Unit validation
+        if: always()
+        shell: bash
+        run: |
+          echo "auval outcome: ${{ steps.auval.outcome }}"
+          if [ "${{ steps.auval.outcome }}" != "success" ]; then
+            echo "::error::Audio Unit validation did not pass - the zipped AU bundle is still attached to this run"
+            exit 1
+          fi
