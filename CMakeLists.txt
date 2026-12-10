@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.22)
-project(Cassette90 VERSION 1.0.0 LANGUAGES CXX)
+# JUCE modules vendor C sources (zlib, FLAC, Ogg, Vorbis, native file dialogs), so C must be
+# enabled as well as CXX. Declaring only CXX makes CMake fail with "Cannot determine link
+# language" for the module targets, which blocks both the Windows VST3 and the macOS AU build.
+project(Cassette90 VERSION 1.0.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(CASSETTE_DSP_ONLY "Build only platform-independent DSP checks" OFF)
