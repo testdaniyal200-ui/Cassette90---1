@@ -36,4 +36,19 @@ python Tools/verify_package.py
 `Artwork/` contains the separate stationary masters. `Assets/` contains the composed stationary panel and independent dynamic parts. The approved reference is stored for comparison only under Documentation, not included in the embedded artwork. `Tools/generate_artwork.py` regenerates each layer procedurally using Pillow, NumPy and system fonts (font files are not included); environment variables `CASSETTE_SCRIPT`, `CASSETTE_COND`, `CASSETTE_BOLD`, `CASSETTE_REG` can point to installed font files. See `Documentation/layout.json`, `asset_manifest.json`, and `Assembled_Preview.jpg`. No reference cropping or reference pixels are used by the generator. `panel.png` contains stationary graphics only, with no fixed knobs, reel hubs or slider thumb. CMake embeds the runtime PNGs as binary data, so no external resource directories are required at runtime.
 
 ## Verification status
-See `Documentation/Verification.md`. Linux standalone DSP tests and package checks passed. Native JUCE compilation, workflow execution, Windows/macOS binary inspection, auval and in-DAW visual/audio verification have **not** been performed. The environment could not resolve github.com to fetch JUCE, and no Windows or macOS runner was used. The procedural visual reconstruction preserves the reference composition but is not pixel-identical and does not fully reproduce its photorealistic wear, brush lettering or molded surface depth. Approve the actual assembled preview separately before commercial release.
+See `Documentation/Verification.md` for the full report.
+
+- DSP tests (Linux, Release) and `Tools/verify_package.py` pass, and the DSP test binary is clean
+  under AddressSanitizer/UBSan.
+- Native CI builds are now executed and green (run `48454437103`, workflow "Cassette 90 Native
+  Builds"): the Windows job produces `Cassette90-Windows-x64-VST3.zip` after confirming an AMD64
+  (`0x8664`) PE inside the bundle, and the macOS job produces `Cassette90-macOS-Universal-AU.zip`
+  after confirming `x86_64 arm64` slices, an ad-hoc signature and a passing `auval -v aufx Cs90 Dapr`.
+  Both ZIPs are attached to a `cassette90-build-<run>` GitHub release as well as to the run's
+  artifacts.
+- Not yet done: loading the plugin in a real DAW (scan, automation, session recall, CPU/latency
+  measurement, listening test), and Developer ID signing/notarization for the AU - the CI signature
+  is ad-hoc, for testing only. The Windows bundle is unsigned.
+- The procedural visual reconstruction preserves the reference composition but is not pixel-identical
+  and does not fully reproduce its photorealistic wear, brush lettering or molded surface depth.
+  Approve the actual assembled preview separately before commercial release.
