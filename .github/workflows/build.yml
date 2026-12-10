@@ -51,15 +51,34 @@ jobs:
       - name: Verify Mach-O architectures, sign and package bundle
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
           bundle='build/Cassette90_artefacts/Release/AU/Cassette 90.component'
-          exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")
-          lipo -archs "$bundle/Contents/MacOS/$exe"
-          lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/$exe"
-          codesign --force --deep --sign - "$bundle"
-          codesign --verify --deep --strict "$bundle"
+          fail() { echo "::error::$(printf '%s' "$1" | tr '\n' ' ')"; exit 1; }
+
+          if [ ! -d "$bundle" ]; then
+            echo '::error::AU bundle was not produced; artefacts tree follows'
+            find build/Cassette90_artefacts -maxdepth 3 2>&1 | head -40
+            exit 1
+          fi
+
+          exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist" 2>&1) \
+            || fail "CFBundleExecutable unreadable: $exe"
+          bin="$bundle/Contents/MacOS/$exe"
+          echo "::notice::executable: $exe"
+          file "$bin" 2>&1 || true
+
+          archs=$(lipo -archs "$bin" 2>&1) || fail "lipo -archs failed: $archs"
+          echo "::notice::architectures: $archs"
+          lipo -verify_arch arm64 x86_64 "$bin" 2>&1 || fail "not a universal binary (reported: $archs)"
+
+          xattr -cr "$bundle" 2>&1 || true
+          out=$(codesign --force --deep --sign - "$bundle" 2>&1) || fail "codesign signing failed: $out"
+          out=$(codesign --verify --deep --strict "$bundle" 2>&1) || fail "codesign verification failed: $out"
+          echo "::notice::ad-hoc signature verified"
+
           mkdir -p dist
-          ditto -c -k --sequesterRsrc --keepParent "$bundle" dist/Cassette90-macOS-Universal-AU.zip
+          ditto -c -k --sequesterRsrc --keepParent "$bundle" dist/Cassette90-macOS-Universal-AU.zip \
+            || fail 'ditto packaging failed'
       - uses: actions/upload-artifact@v4
         with:
           name: Cassette90-macOS-Universal-AU
